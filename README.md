@@ -252,7 +252,8 @@ specs/rules/accounts.md
   when it is out of date, and reports a missing file, a rule in the wrong file or a duplicate ID.
 - **Each owner gets their own report.** `--area` lists the areas with their owners and what is
   waiting on each; `--area=B` shows one area's report, and `--area=B --require=tests-written` gates it in CI.
-  `--index --area=B` prints just that area's index rows, and the audio script takes `--area=B` too.
+  `--index --area=B` prints just that area's index rows, `--intents --area=B` the intents it serves,
+  and the audio script takes `--area=B` too.
 - **What everyone shares lives once,** in `BUSINESS-RULES-AUTHORING.md`: how to read the ledger,
   how to cite it, and the authoring rules. The ledger holds only this product's content.
 
@@ -294,7 +295,7 @@ scripts/check.sh              one version everywhere; each example's copies matc
 Build the package, or download it from the repo's releases:
 
 ```sh
-./scripts/package.sh        # → dist/business-rules-ledger-2.12.1.skill and .zip
+./scripts/package.sh        # → dist/business-rules-ledger-2.13.0.skill and .zip
 ```
 
 - **Claude apps (claude.ai, Desktop):** upload the `.skill` file as a custom skill in Claude's
@@ -336,6 +337,7 @@ npx tsx scripts/ledger-check.ts --rule br-B02           # one rule: entry, citat
 npx tsx scripts/ledger-check.ts --area                  # list the areas: file, owner, what is waiting
 npx tsx scripts/ledger-check.ts --area=B                # the report for one area
 npx tsx scripts/ledger-check.ts --index --area=B        # one area's rows of the index
+npx tsx scripts/ledger-check.ts --intents               # just the intents, as written
 npx tsx scripts/ledger-check.ts --waiting               # list everything waiting on the owner, not only the oldest 10
 ```
 
@@ -371,7 +373,7 @@ and `Scan: business-rules-ledger/assets/ledger-check.ts`, because here the check
 
 ## Versions
 
-The skill is at **2.12.1**. Every ledger states its format (`Format: business-rules-ledger 2.12.1`),
+The skill is at **2.13.0**. Every ledger states its format (`Format: business-rules-ledger 2.13.0`),
 and the skill offers to upgrade an older ledger, listing the changes first. What changed in each
 version is in the changelog at the end of [`SKILL.md`](business-rules-ledger/SKILL.md).
 

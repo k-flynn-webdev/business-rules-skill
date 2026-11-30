@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Checks a business rules ledger against the codebase, lints it, and computes each rule's enforcement.
- * Version 2.12.1 — ships with the business-rules-ledger skill. Reinstall from the skill to update.
+ * Version 2.13.0 — ships with the business-rules-ledger skill. Reinstall from the skill to update.
  *
  * Usage:
  *   npx tsx scripts/ledger-check.ts                         report only
@@ -21,6 +21,8 @@
  *   npx tsx scripts/ledger-check.ts --area=B                the report for one area (or B,U; a name; an area file).
  *                                                            Works with --waiting and --require; the index stays whole.
  *   npx tsx scripts/ledger-check.ts --index                 print the index as built from the rules (--area=B: its rows only)
+ *   npx tsx scripts/ledger-check.ts --intents               print the master's intents as written (--area=B: only those
+ *                                                            its active rules serve)
  *   npx tsx scripts/ledger-check.ts [ledger] --root=.       ledger defaults to specs/BUSINESS-RULES.md
  *
  * The ledger is the master. When its registry names a file for an area, that area's rules live in
@@ -169,6 +171,8 @@ const AREA_ARG = flag("area") ?? (areaNext >= 0 ? args[areaNext] : undefined);
 const LIST_AREAS = areaAt >= 0 && areaNext < 0;
 // --index prints the index instead of the report, so a reader on one area reads only its rows.
 const PRINT_INDEX = args.includes("--index");
+// --intents prints the intents section as written, so a reader can read what the product is for alone.
+const PRINT_INTENTS = args.includes("--intents");
 const ROOT = resolve(flag("root") ?? process.cwd());
 const LEDGER = resolve(
   args.find(
@@ -367,6 +371,27 @@ function parseLedger(content: string, file: string) {
     const t = line.match(/^(?:-\s+|\|\s*)([A-Z]\d{2}\.\d+)\b/);
     if (t) r.tests.push(t[1]);
   }
+}
+
+// The master's Intents section as written: its heading and introduction, then each intent whose ID
+// is in served (every intent when served is null). The rule after the last intent is left off.
+function printIntents(lines: string[], served: Set<string> | null): never {
+  const at = section(lines, /^## Intents\s*$/);
+  if (!at) {
+    console.error('No "## Intents" section.');
+    process.exit(1);
+  }
+  const body = lines.slice(at[0], at[1]);
+  const out: string[] = [];
+  let keep = true;
+  for (const l of body) {
+    const head = l.match(/^### (in-\d{2})\s*$/);
+    if (head) keep = !served || served.has(head[1]);
+    if (keep) out.push(l);
+  }
+  while (out.length && /^(\s*|---)$/.test(out[out.length - 1])) out.pop();
+  console.log(out.join("\n"));
+  process.exit(0);
 }
 
 function section(lines: string[], title: RegExp): [number, number] | null {
@@ -905,6 +930,17 @@ function main() {
 
   if (args.some((a) => a === "--tag" || a.startsWith("--tag=")))
     listTags(rules.filter((r) => inArea(r.id)), intents);
+  // br-C26: the intents instead of the report; with --area, only those the area's active rules serve.
+  if (PRINT_INTENTS) {
+    const served = AREA
+      ? new Set(
+          rules
+            .filter((r) => inArea(r.id) && r.fields.status !== "retired")
+            .flatMap((r) => (r.fields.serves ?? "").split(/[,\s]+/).filter(Boolean)),
+        )
+      : null;
+    printIntents(lines, served);
+  }
   const ruleIds = new Set(rules.map((r) => r.id));
   const intentIds = new Set(intents.map((i) => i.id));
 
