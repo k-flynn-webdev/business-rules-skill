@@ -9,7 +9,8 @@
         "ledger": "npm run test:results; tsx business-rules-ledger/assets/ledger-check.ts --results=test-results.json --write",
         "ledger:verify": "npm run test:results && tsx business-rules-ledger/assets/ledger-check.ts --results=test-results.json --verify --require=tests-pass",
         "rule": "tsx business-rules-ledger/assets/ledger-check.ts --rule",
-        "area": "tsx business-rules-ledger/assets/ledger-check.ts --area"
+        "area": "tsx business-rules-ledger/assets/ledger-check.ts --area",
+        "intents": "tsx business-rules-ledger/assets/ledger-check.ts --intents"
     },
     "devDependencies": {
         "@types/node": "26.6.2",

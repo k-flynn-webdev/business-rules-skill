@@ -137,3 +137,4 @@ run, without `--area`, still fails on any error anywhere.
   (2.11.0).
 - 2026-11-19: the colon is the one way to cite; `@see` is a mention, warned about (2.12.0).
 - 2026-11-22: a test name holding `>` is read from JUnit and TRX results (2.12.1).
+- 2026-11-30: `--intents` prints the intents alone, or those one area serves (2.13.0).

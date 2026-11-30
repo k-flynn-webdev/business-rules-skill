@@ -2,7 +2,7 @@
 
 Source of truth. Code and tests conform to this document.
 How to read it, cite it in code and write it: [`BUSINESS-RULES-AUTHORING.md`](BUSINESS-RULES-AUTHORING.md).
-Format: business-rules-ledger 2.12.1
+Format: business-rules-ledger 2.13.0
 Ignore: examples/
 Scan: business-rules-ledger/assets/ledger-check.ts
 
@@ -163,6 +163,7 @@ Every rule, in this document or an area file. Built by `business-rules-ledger/as
 | br-C23 | When the report counts anything, then it gives the total first, lists statuses most decided first and levels highest first, and leaves out any count of zero. When one part covers the total it says all, and every count uses a real plural. | in-01 | `enforcement` `report` | settled | tests pass |
 | br-C24 | When the checker runs without a results file, then the settled count says where tests pass came from: carried over from the last run that had results, or out of reach. | in-01 | `enforcement` `report` | settled | tests pass |
 | br-C25 | When the checker runs with --rule in a git repository, then it lists the commits whose message names the rule or whose diff adds or removes a line naming it, newest first. It counts only commits that touch what the scan reads, and shows the newest 10 with a count of the rest. | in-05 | `scale` `history` | settled | tests pass |
+| br-C26 | When the checker runs with --intents, then it prints the master's intents as written, instead of the report. With --area, it prints only the intents those areas' active rules serve. | in-05 | `scale` `intents` | settled | tests pass |
 | br-L01 | When a rule's status is not observed, open, settled or retired, then the checker reports an error. | in-04 | `lint` | settled | tests pass |
 | br-L02 | When an active rule has no statement, no Fails if line, or a kind other than definition, invariant or behaviour, then the checker reports an error. | in-04 | `lint` | settled | tests pass |
 | br-L03 | When a rule's `serves:` names something that is not an intent, or its `given:` names something that is not a rule, then the checker reports an error. | in-04 | `lint` | settled | tests pass |
@@ -348,7 +349,7 @@ When the checker is given results, then it reads Jest or Vitest JSON, TRX and JU
 
 - 2026-10-22, observed: `ledger-check.ts` readResults(), trxOutcomes(), junitOutcomes() and jestOutcomes().
 - 2026-10-25, intent review. Intended, confirmed with the citation, test and results rules: these definitions are what make enforcement computed rather than claimed.
-- 2026-11-22, bug report: a test name holding `>` dropped out of JUnit results, and in TRX lost the outcome after it, so it counted as failed. Node's junit reporter leaves `>` unescaped, which XML allows. Both readers now skip quoted attribute values whole (2.12.1).
+- 2026-11-22, bug report: a test name holding `>` dropped out of JUnit results, and in TRX lost the outcome after it, so it counted as failed. Node's junit reporter leaves `>` unescaped, which XML allows. Both readers now skip quoted attribute values whole (2.13.0).
 - 2026-11-19, owner: one way to link a rule in code, one in tests, and plain mentions for everything else. "Keep things simple." `@see` stops citing; the colon works in a documentation comment too. A leftover `@see` is warned about, so no citation is lost silently in the upgrade. Implements br-M12 (2.12.0).
 
 ---
@@ -806,6 +807,27 @@ When the checker runs with --rule in a git repository, then it lists the commits
 **Source**
 
 - 2026-11-03, conversation. A rule's source lines say why it changed, and its citations where it is enforced now; nothing said which commits changed how it is enforced. A commit that changes the code under a citation rarely touches the citation line, so only the message can name the rule. Recommended, never enforced: a missing trailer loses history, not correctness. Commits are limited to what the scan reads so that, in a repo holding other projects, a commit naming another ledger's rule of the same ID is not listed.
+
+---
+
+## br-C26
+
+kind: behaviour | serves: in-05 | status: settled
+
+When the checker runs with --intents, then it prints the master's intents as written, instead of the report. With --area, it prints only the intents those areas' active rules serve.
+
+`#scale` `#intents`
+
+**Tests**
+
+- C26.1 — Given a master with two intents. When the checker runs with --intents. Then it prints the Intents section exactly as written, and nothing after it.
+- C26.2 — Given in-01 served by area B, in-02 by an active rule in U, and in-03 only by a retired rule in U. When the checker runs with --intents --area=U. Then it prints the section heading and in-02 only.
+
+> Fails if --intents prints anything but intents, or an intent the areas asked for do not serve.
+
+**Source**
+
+- 2026-11-30, conversation. The owner wants to read what the product is for without opening the whole ledger, outside a session; the one ledger stays the source, so the printout never drifts.
 
 ---
 

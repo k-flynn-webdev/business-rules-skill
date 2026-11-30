@@ -2,7 +2,7 @@
 import { statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { INDEX_HEAD, LEDGER, P, ledger, read, repo, rule, run } from "./fixture";
+import { INDEX_HEAD, LEDGER, P, intent, ledger, read, repo, rule, run } from "./fixture";
 
 const rowOf = (text: string, id: string) => text.split("\n").find((l) => l.startsWith(`| ${P}${id} |`));
 const tableOf = (text: string) => {
@@ -114,5 +114,36 @@ describe("--index", () => {
     const lines = run(dir, "--index", "--area=U").out.trimEnd().split("\n");
     expect(lines.slice(0, 2)).toEqual(INDEX_HEAD);
     expect(lines.slice(2).map((l) => l.split("|")[1].trim())).toEqual([`${P}U01`, `${P}U02`]);
+  });
+});
+
+describe("--intents", () => {
+  const twoAreas = () =>
+    repo({
+      [LEDGER]: ledger({
+        intents: [intent("in-01"), intent("in-02"), intent("in-03")],
+        registry: [["B", "Business", "—"], ["U", "Interface", "—"]],
+        rules: [
+          rule("B01", { serves: "in-01" }),
+          rule("U01", { serves: "in-02" }),
+          rule("U02", { serves: "in-03", status: "retired" }),
+        ],
+      }),
+    });
+  const headings = (out: string) => out.split("\n").filter((l) => l.startsWith("#"));
+
+  test("br-C26.1 prints the master's intents section as written, and nothing after it", () => {
+    const dir = repo({ [LEDGER]: ledger({ intents: [intent("in-01"), intent("in-02")] }) });
+    const text = read(dir);
+    const section = text.slice(text.indexOf("## Intents"), text.indexOf("---\n\n## Index")).trimEnd();
+    const r = run(dir, "--intents");
+    expect(r.code).toBe(0);
+    expect(r.out.trimEnd()).toBe(section);
+  });
+
+  // in-01 is served only by area B, and in-03 only by a retired rule in U.
+  test("br-C26.2 with --area, prints only the intents that area's active rules serve", () => {
+    const r = run(twoAreas(), "--intents", "--area=U");
+    expect(headings(r.out)).toEqual(["## Intents", "### in-02"]);
   });
 });
