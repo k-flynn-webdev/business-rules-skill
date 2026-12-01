@@ -207,6 +207,8 @@ A citation is a rule ID in code followed by a colon, and a list of rule IDs that
 
 **Examples**
 
+`@see` stopped citing in 2.12.0. The `@see` rows below prove it stays that way.
+
 | Test | Line of code | Cites |
 | --- | --- | --- |
 | C01.1 | `// br-C01: a colon cites` | br-C01 |
